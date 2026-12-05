@@ -34,28 +34,28 @@ public class ReportService {
      * 4.0 - 4.9:  1.0 (D)
      * < 4.0:      0.0 (F)
      */
-    public static double convertToScale4(double score10) {
-        if (score10 >= 8.5) return 4.0;
-        if (score10 >= 8.0) return 3.5;
-        if (score10 >= 7.0) return 3.0;
-        if (score10 >= 6.5) return 2.5;
-        if (score10 >= 5.5) return 2.0;
-        if (score10 >= 5.0) return 1.5;
-        if (score10 >= 4.0) return 1.0;
+    public static double convertToScale4(float score10) {
+        if (score10 >= 8.5f) return 4.0;
+        if (score10 >= 8.0f) return 3.5;
+        if (score10 >= 7.0f) return 3.0;
+        if (score10 >= 6.5f) return 2.5;
+        if (score10 >= 5.5f) return 2.0;
+        if (score10 >= 5.0f) return 1.5;
+        if (score10 >= 4.0f) return 1.0;
         return 0.0;
     }
 
     /**
      * Quy đổi điểm số thang 10 sang Điểm chữ (Letter Grade)
      */
-    public static String convertToLetterGrade(double score10) {
-        if (score10 >= 8.5) return "A";
-        if (score10 >= 8.0) return "B+";
-        if (score10 >= 7.0) return "B";
-        if (score10 >= 6.5) return "C+";
-        if (score10 >= 5.5) return "C";
-        if (score10 >= 5.0) return "D+";
-        if (score10 >= 4.0) return "D";
+    public static String convertToLetterGrade(float score10) {
+        if (score10 >= 8.5f) return "A";
+        if (score10 >= 8.0f) return "B+";
+        if (score10 >= 7.0f) return "B";
+        if (score10 >= 6.5f) return "C+";
+        if (score10 >= 5.5f) return "C";
+        if (score10 >= 5.0f) return "D+";
+        if (score10 >= 4.0f) return "D";
         return "F";
     }
 
@@ -165,10 +165,10 @@ public class ReportService {
                 Subject subject = subjectManager.findById(grade.getSubjectId());
                 String subjectName = subject != null ? subject.getSubjectName() : "Không xác định";
                 String credits = subject != null ? String.valueOf(subject.getCredits()) : "0";
-                double score10 = grade.getScore();
+                float score10 = grade.getScore();
                 String letter = convertToLetterGrade(score10);
                 double score4 = convertToScale4(score10);
-                String status = score10 >= 4.0 ? "Đạt" : "Học lại";
+                String status = score10 >= 4.0f ? "Đạt" : "Học lại";
 
                 transcript.add(new String[]{
                         grade.getSubjectId(),

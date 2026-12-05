@@ -48,7 +48,7 @@ public class GradeManager {
         return null;
     }
 
-    public void saveGrade(String studentId, String subjectId, double score) {
+    public void saveGrade(String studentId, String subjectId, float score) {
         if (studentId == null || subjectId == null) return;
         Grade existing = findGrade(studentId, subjectId);
 
@@ -97,7 +97,7 @@ public class GradeManager {
                 if (parts.length >= 3) {
                     String studentId = parts[0].trim();
                     String subjectId = parts[1].trim();
-                    double score = Double.parseDouble(parts[2].trim());
+                    float score = Float.parseFloat(parts[2].trim());
 
                     grades.add(new Grade(studentId, subjectId, score));
                 }
