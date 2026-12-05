@@ -3,12 +3,12 @@ package model;
 public class Grade {
     private String studentId;
     private String subjectId;
-    private double score;
+    private float score;
 
     public Grade() {
     }
 
-    public Grade(String studentId, String subjectId, double score) {
+    public Grade(String studentId, String subjectId, float score) {
         this.studentId = studentId;
         this.subjectId = subjectId;
         this.score = score;
@@ -30,15 +30,15 @@ public class Grade {
         this.subjectId = subjectId;
     }
 
-    public double getScore() {
+    public float getScore() {
         return score;
     }
 
-    public void setScore(double score) {
+    public void setScore(float score) {
         this.score = score;
     }
 
     public boolean isValidScore() {
-        return this.score >= 0.0 && this.score <= 10.0;
+        return this.score >= 0.0f && this.score <= 10.0f;
     }
 }

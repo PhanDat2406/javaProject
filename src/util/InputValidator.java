@@ -31,8 +31,8 @@ public class InputValidator {
         }
     }
 
-    public static boolean isValidScore(double score) {
-        return score >= 0.0 && score <= 10.0;
+    public static boolean isValidScore(float score) {
+        return score >= 0.0f && score <= 10.0f;
     }
 
     public static boolean isValidCredits(int credits) {

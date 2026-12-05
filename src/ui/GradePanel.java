@@ -226,9 +226,9 @@ public class GradePanel extends JPanel {
             return;
         }
 
-        double score;
+        float score;
         try {
-            score = Double.parseDouble(scoreText);
+            score = Float.parseFloat(scoreText);
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this,
                     "Điểm số phải là một số thực!",

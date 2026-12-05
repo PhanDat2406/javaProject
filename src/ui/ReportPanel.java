@@ -11,7 +11,9 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -163,7 +165,13 @@ public class ReportPanel extends JPanel {
             }
         };
         JTable subjectStatsTable = new JTable(subjectStatsTableModel);
+        JButton exportSubjectStatsCsvBtn = new JButton("Xuất thống kê môn (CSV)");
+        exportSubjectStatsCsvBtn.addActionListener(e -> exportSubjectStatsToCsv());
+        JPanel rightBottomBtnBar = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        rightBottomBtnBar.add(exportSubjectStatsCsvBtn);
+
         rightBottomPanel.add(new JScrollPane(subjectStatsTable), BorderLayout.CENTER);
+        rightBottomPanel.add(rightBottomBtnBar, BorderLayout.SOUTH);
 
         rightPanel.add(rightTopPanel);
         rightPanel.add(rightBottomPanel);
@@ -274,14 +282,43 @@ public class ReportPanel extends JPanel {
     private void exportTranscriptToCsv() {
         StudentItem selected = (StudentItem) studentSelectCombo.getSelectedItem();
         String defaultFileName = selected != null ? "bang_diem_" + selected.id + ".csv" : "bang_diem.csv";
-        exportTableToCsv(transcriptTableModel, defaultFileName, "Bảng điểm chi tiết sinh viên " + (selected != null ? selected.toString() : ""));
+        String title = "Bảng điểm chi tiết sinh viên " + (selected != null ? selected.toString() : "");
+
+        List<String[]> headerRows = new ArrayList<>();
+        List<String[]> footerRows = new ArrayList<>();
+        if (selected != null) {
+            headerRows.add(new String[]{"Sinh viên", selected.toString()});
+            headerRows.add(new String[0]);
+
+            int totalCredits = reportService.getTotalCredits(selected.id);
+            double avg10 = reportService.calculateAverageScore10(selected.id);
+            double gpa = reportService.calculateGPA(selected.id);
+            String rank = totalCredits == 0 ? "Chưa có điểm" : reportService.classify(gpa);
+
+            footerRows.add(new String[0]);
+            footerRows.add(new String[]{"Tổng tín chỉ tích lũy", String.valueOf(totalCredits)});
+            footerRows.add(new String[]{"Điểm trung bình (Hệ 10)", String.format(Locale.US, "%.2f", avg10)});
+            footerRows.add(new String[]{"Điểm GPA (Thang 4.0)", String.format(Locale.US, "%.2f", gpa)});
+            footerRows.add(new String[]{"Xếp loại học lực", rank});
+        }
+
+        exportTableToCsv(transcriptTableModel, defaultFileName, title, headerRows, footerRows);
     }
 
     private void exportAllReportsToCsv() {
         exportTableToCsv(allSummaryTableModel, "bang_tong_hop_gpa.csv", "Bảng tổng hợp GPA toàn khóa");
     }
 
+    private void exportSubjectStatsToCsv() {
+        exportTableToCsv(subjectStatsTableModel, "thong_ke_diem_mon_hoc.csv", "Thống kê điểm trung bình theo môn học");
+    }
+
     private void exportTableToCsv(DefaultTableModel model, String defaultName, String title) {
+        exportTableToCsv(model, defaultName, title, null, null);
+    }
+
+    private void exportTableToCsv(DefaultTableModel model, String defaultName, String title,
+                                  List<String[]> headerRows, List<String[]> footerRows) {
         if (model.getRowCount() == 0) {
             JOptionPane.showMessageDialog(this,
                     "Không có dữ liệu để xuất CSV!",
@@ -309,6 +346,8 @@ public class ReportPanel extends JPanel {
             // Write UTF-8 BOM
             writer.write('\ufeff');
 
+            writeCsvRows(writer, headerRows);
+
             int colCount = model.getColumnCount();
             for (int col = 0; col < colCount; col++) {
                 writer.write(escapeCsv(model.getColumnName(col)));
@@ -330,6 +369,8 @@ public class ReportPanel extends JPanel {
                 writer.newLine();
             }
 
+            writeCsvRows(writer, footerRows);
+
             JOptionPane.showMessageDialog(this,
                     "Xuất file CSV thành công!\nĐường dẫn: " + fileToSave.getAbsolutePath(),
                     "Thành công", JOptionPane.INFORMATION_MESSAGE);
@@ -337,6 +378,21 @@ public class ReportPanel extends JPanel {
             JOptionPane.showMessageDialog(this,
                     "Lỗi khi xuất file CSV: " + ex.getMessage(),
                     "Lỗi", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void writeCsvRows(BufferedWriter writer, List<String[]> rows) throws IOException {
+        if (rows == null || rows.isEmpty()) {
+            return;
+        }
+        for (String[] row : rows) {
+            for (int i = 0; i < row.length; i++) {
+                writer.write(escapeCsv(row[i]));
+                if (i < row.length - 1) {
+                    writer.write(",");
+                }
+            }
+            writer.newLine();
         }
     }
 
