@@ -12,13 +12,13 @@ public class Student implements Comparable<Student> {
     private String gender;
     private String className;
     private String email;
-    private double gpa = 0.0;
+    private float gpa = 0.0f;
 
     public static final Comparator<Student> GPA_DESCENDING_COMPARATOR = (s1, s2) -> {
         if (s1 == null && s2 == null) return 0;
         if (s1 == null) return 1;
         if (s2 == null) return -1;
-        return Double.compare(s2.getGpa(), s1.getGpa());
+        return Float.compare(s2.getGpa(), s1.getGpa());
     };
 
     public static final Comparator<Student> VIETNAMESE_NAME_COMPARATOR = (s1, s2) -> {
@@ -48,11 +48,11 @@ public class Student implements Comparable<Student> {
 
     public Student(String studentId, String fullName, LocalDate dateOfBirth,
                    String gender, String className, String email) {
-        this(studentId, fullName, dateOfBirth, gender, className, email, 0.0);
+        this(studentId, fullName, dateOfBirth, gender, className, email, 0.0f);
     }
 
     public Student(String studentId, String fullName, LocalDate dateOfBirth,
-                   String gender, String className, String email, double gpa) {
+                   String gender, String className, String email, float gpa) {
         this.studentId = studentId;
         this.fullName = fullName;
         this.dateOfBirth = dateOfBirth;
@@ -110,11 +110,11 @@ public class Student implements Comparable<Student> {
         this.email = email;
     }
 
-    public double getGpa() {
+    public float getGpa() {
         return gpa;
     }
 
-    public void setGpa(double gpa) {
+    public void setGpa(float gpa) {
         this.gpa = gpa;
     }
 
